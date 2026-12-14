@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual do Sistema — IFound | Achados e Perdidos (IFRN - IFSPP)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#1d4ed8',
+              600: '#1e40af',
+              700: '#172554',
+              800: '#0f294a',
+              900: '#091a32',
+            },
+            ifrn: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+            }
+          },
+          boxShadow: {
+            'card': '0 1px 3px 0 rgba(15, 41, 74, 0.05), 0 1px 2px -1px rgba(15, 41, 74, 0.04)',
+            'card-hover': '0 10px 25px -5px rgba(15, 41, 74, 0.08), 0 8px 10px -6px rgba(15, 41, 74, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Destaque sutil na imagem ao passar o cursor */
+    .screenshot-frame {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .screenshot-frame:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 12px 28px -8px rgba(15, 41, 74, 0.14);
+    }
+
+    /* Animação do Lightbox */
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .lightbox-animate {
+      animation: fadeInScale 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-700 font-sans antialiased selection:bg-blue-100 selection:text-navy-800">
+
+  <!-- Barra de progresso de leitura fixa no topo -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-slate-200/70">
+    <div id="readingProgressBar" class="h-full bg-gradient-to-r from-navy-800 via-navy-500 to-ifrn-500 w-0 transition-all duration-150"></div>
+  </div>
+
+  <!-- Cabeçalho Mobile (visível apenas abaixo de lg) -->
+  <header class="lg:hidden sticky top-1 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 h-14 flex items-center justify-between">
+    <a href="#visao-geral" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-navy-800 to-navy-500 text-white flex items-center justify-center shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path stroke-linecap="round" d="m20 20-3.5-3.5"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="font-display font-extrabold text-base text-navy-800 tracking-tight">IFound</span>
+        <span class="ml-1.5 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-ifrn-50 text-ifrn-600 border border-ifrn-200">IFSPP</span>
+      </div>
+    </a>
+
+    <button id="openMobileMenuBtn" type="button" aria-label="Abrir menu lateral"
+      class="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Overlay escuro para menu gaveta no mobile -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ESTRUTURA PRINCIPAL: SIDEBAR FIXA + ÁREA DE CONTEÚDO                   -->
+  <!-- ===================================================================== -->
+  <div class="max-w-[1440px] mx-auto flex min-h-screen">
+
+    <!-- MENU LATERAL INTERATIVO (SIDEBAR) -->
+    <aside id="docSidebar"
+      class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 w-[300px] sm:w-[315px] h-screen bg-white border-r border-slate-200/90 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shrink-0">
+
+      <!-- Cabeçalho do Menu com Identidade Oficial IFound -->
+      <div class="p-5 border-b border-slate-100">
+        <div class="flex items-center justify-between gap-2">
+          <a href="#visao-geral" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-800 via-navy-600 to-navy-500 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-xl text-navy-800 tracking-tight leading-none">IFound</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-ifrn-50 text-ifrn-600 border border-ifrn-200">
+                  Docs
+                </span>
+              </div>
+              <p class="text-[11px] font-medium text-slate-500 mt-1">Achados e Perdidos • IFSPP</p>
+            </div>
+          </a>
+
+          <button id="closeMobileMenuBtn" type="button" aria-label="Fechar menu"
+            class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Barra de Busca Rápida no Topo do Menu -->
+        <div class="mt-4 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="sidebarSearchInput" type="text" placeholder="Buscar tópico ou palavra..."
+            class="w-full pl-9 pr-8 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 focus:bg-white focus:border-navy-500 focus:ring-2 focus:ring-blue-100 outline-none transition" />
+          <button id="clearSearchBtn" type="button" title="Limpar busca"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Seletor de Perfil por Abas ("Todos", "Usuário", "Admin") -->
+        <div class="mt-3 p-1 bg-slate-100 rounded-xl grid grid-cols-3 gap-1" role="tablist" aria-label="Filtrar manual por perfil">
+          <button type="button" data-profile-filter="all"
+            class="profile-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-navy-800 shadow-xs transition">
+            Todos
+          </button>
+          <button type="button" data-profile-filter="usuario"
+            class="profile-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-800 transition">
+            Usuário
+          </button>
+          <button type="button" data-profile-filter="admin"
+            class="profile-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-800 transition">
+            Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegação Hierárquica Clicável (ScrollSpy) -->
+      <nav id="sidebarNavList" class="flex-1 overflow-y-auto px-3.5 py-4 space-y-5">
+
+        <!-- Grupo 1: Introdução & Acesso -->
+        <div class="nav-group" data-group-role="shared">
+          <p class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Introdução
+          </p>
+          <ul class="space-y-0.5">
+            <li>
+              <a href="#visao-geral" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 nav-dot transition-colors"></span>
+                <span>Visão Geral &amp; Acesso SUAP</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Grupo 2: Perfil Usuário (8 Passos) -->
+        <div class="nav-group" data-group-role="usuario">
+          <div class="px-2.5 flex items-center justify-between mb-1.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-navy-600">
+              Perfil Usuário
+            </p>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-navy-600">8 passos</span>
+          </div>
+          <ul class="space-y-0.5">
+            <li>
+              <a href="#passo-1" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">1</span>
+                <span class="truncate">Consulta Pública na Página Inicial</span>
+              </a>
+            </li>
+            <li>
+              <a href="#passo-2" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">2</span>
+                <span class="truncate">Login Exclusivo via SUAP e Logout</span>
+              </a>
+            </li>
+            <li>
+              <a href="#passo-3" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">3</span>
+                <span class="truncate">Área do Perfil e Edição de Dados</span>
+              </a>
+            </li>
+            <li>
+              <a href="#passo-4" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">4</span>
+                <span class="truncate">Painel "Meus Itens"</span>
+              </a>
+            </li>
+            <li>
+              <a href="#passo-5" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">5</span>
+                <span class="truncate">Detalhes do Objeto</span>
+              </a>
+            </li>
+            <li>
+              <a href="#passo-6" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">6</span>
+                <span class="truncate">Comprovação de Propriedade</span>
+              </a>
+            </li>
+            <li>
+              <a href="#passo-7" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">7</span>
+                <span class="truncate">Acompanhamento em "Minhas Solicitações"</span>
+              </a>
+            </li>
+            <li>
+              <a href="#passo-8" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">8</span>
+                <span class="truncate">Cadastro de Novo Item</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Grupo 3: Perfil Administrador (4 Módulos) -->
+        <div class="nav-group" data-group-role="admin">
+          <div class="px-2.5 flex items-center justify-between mb-1.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-ifrn-600">
+              Perfil Administrador
+            </p>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-ifrn-50 text-ifrn-600">4 módulos</span>
+          </div>
+          <ul class="space-y-0.5">
+            <li>
+              <a href="#admin-1" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-ifrn-50 text-ifrn-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">A1</span>
+                <span class="truncate">Visão Geral (Dashboard)</span>
+              </a>
+            </li>
+            <li>
+              <a href="#admin-2" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-ifrn-50 text-ifrn-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">A2</span>
+                <span class="truncate">Indicadores e Gráficos</span>
+              </a>
+            </li>
+            <li>
+              <a href="#admin-3" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-ifrn-50 text-ifrn-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">A3</span>
+                <span class="truncate">Prazos de Retirada</span>
+              </a>
+            </li>
+            <li>
+              <a href="#admin-4" class="nav-link flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-navy-800 transition">
+                <span class="w-5 h-5 rounded-md bg-ifrn-50 text-ifrn-600 text-[11px] font-bold flex items-center justify-center shrink-0 nav-badge">A4</span>
+                <span class="truncate">Gestão de Solicitações</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Rodapé institucional do Menu -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-2 h-2 rounded-full bg-ifrn-500 shrink-0"></div>
+          <p class="text-[11px] leading-snug text-slate-500">
+            <strong class="text-slate-700 font-semibold">IFRN — Campus São Paulo do Potengi</strong><br />
+            Documentação Oficial do Sistema
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- CONTEÚDO PRINCIPAL DO MANUAL                                          -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 lg:py-12">
+      <div class="max-w-4xl mx-auto space-y-10">
+
+        <!-- Alerta quando a pesquisa não encontra resultados -->
+        <div id="noResultsBox" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-card">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="m20 20-3.5-3.5"></path>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 text-base">Nenhum tópico encontrado</h3>
+          <p class="text-sm text-slate-500 mt-1">Não encontramos seções correspondentes ao termo digitado na busca.</p>
+          <button id="resetSearchBtn" type="button"
+            class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-800 text-white text-xs font-semibold hover:bg-navy-700 transition">
+            Limpar filtros e mostrar tudo
+          </button>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- HERO / VISÃO GERAL & ACESSO SUAP                                  -->
+        <!-- ================================================================= -->
+        <section id="visao-geral" data-role="shared" class="doc-section scroll-mt-8">
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-600 text-white p-7 sm:p-10 shadow-card-hover">
+            <!-- Elemento decorativo sutil -->
+            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-ifrn-500/15 blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-16 -bottom-20 w-64 h-64 rounded-full bg-blue-400/10 blur-2xl pointer-events-none"></div>
+
+            <div class="relative">
+              <div class="flex flex-wrap items-center gap-2 mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-blue-100 border border-white/15 backdrop-blur-xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-ifrn-500"></span>
+                  IFRN • Campus São Paulo do Potengi (IFSPP)
+                </span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ifrn-500/20 text-green-200 border border-green-400/25">
+                  Autenticação Integrada SUAP
+                </span>
+              </div>
+
+              <h1 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight leading-tight">
+                Manual do Usuário e Administrador — IFound
+              </h1>
+              <p class="mt-3 text-blue-100/90 text-sm sm:text-base max-w-2xl leading-relaxed">
+                Guia completo do sistema institucional de <strong>Achados e Perdidos</strong>. Conectando pessoas e objetos no campus com transparência, rastreabilidade e validação segura de devoluções.
+              </p>
+
+              <!-- Resumo Rápido de Navegação -->
+              <div class="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <a href="#passo-1" class="group rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 p-4 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-200">Estudantes e Servidores</span>
+                    <svg class="w-4 h-4 text-blue-200 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </div>
+                  <p class="font-display font-bold text-base text-white mt-1">Fluxo do Usuário (8 Passos)</p>
+                  <p class="text-xs text-blue-100/80 mt-0.5">Consulta, login SUAP, solicitação e cadastro.</p>
+                </a>
+
+                <a href="#admin-1" class="group rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 p-4 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-green-200">Equipe Gestora</span>
+                    <svg class="w-4 h-4 text-green-200 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </div>
+                  <p class="font-display font-bold text-base text-white mt-1">Painel Admin (4 Módulos)</p>
+                  <p class="text-xs text-blue-100/80 mt-0.5">Indicadores, prazos e validação de pedidos.</p>
+                </a>
+
+                <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+                  <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Acesso Institucional</span>
+                  <p class="font-display font-bold text-base text-white mt-1">Login Exclusivo SUAP</p>
+                  <p class="text-xs text-blue-100/80 mt-0.5">Sem necessidade de criar conta manual.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cards de Níveis de Permissão -->
+          <div class="mt-6 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-navy-50 text-navy-600 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+              </div>
+              <h2 class="font-display font-bold text-lg text-navy-800">Níveis de Permissão e Acesso</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 text-slate-700">
+                  1. Acesso Público
+                </span>
+                <h3 class="font-display font-bold text-sm text-slate-800 mt-2.5">Consulta Aberta</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Qualquer visitante visualiza os objetos registrados na Página Inicial e utiliza filtros de busca por palavra-chave, categoria ou status sem precisar fazer login.
+                </p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-200/70">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-navy-700">
+                  2. Usuário SUAP
+                </span>
+                <h3 class="font-display font-bold text-sm text-navy-800 mt-2.5">Estudantes e Servidores</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Autenticação feita exclusivamente com matrícula e senha do <strong>SUAP</strong>. Libera o cadastro de itens encontrados/perdidos, reivindicação de objetos e gestão pessoal.
+                </p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-ifrn-50/60 border border-ifrn-200/80">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ifrn-100 text-ifrn-700">
+                  3. Administrador
+                </span>
+                <h3 class="font-display font-bold text-sm text-ifrn-700 mt-2.5">Gestão do Campus</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Servidores autorizados acessam o <strong>Painel Administrativo</strong> para conferir comprovantes de posse, aprovar ou recusar pedidos, controlar prazos e analisar gráficos.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SEPARADOR DE BLOCO: PERFIL USUÁRIO                                -->
+        <!-- ================================================================= -->
+        <div data-header-role="usuario" class="section-divider pt-2">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-navy-800 text-white">
+              Guia do Usuário
+            </span>
+            <div class="h-px flex-1 bg-slate-200"></div>
+            <span class="text-xs font-medium text-slate-500">8 Passos</span>
+          </div>
+        </div>
+
+        <!-- PASSO 1 -->
+        <article id="passo-1" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 1 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-slate-400">Acesso Público</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            1. Consulta Pública na Página Inicial
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Ao acessar o sistema <strong>IFound</strong>, o visitante é direcionado diretamente para a <strong>Página Inicial</strong>, onde são exibidos todos os objetos encontrados e perdidos no campus. Não é necessário estar autenticado para consultar o acervo.
+          </p>
+
+          <ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-600">
+            <li class="flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="w-5 h-5 rounded-full bg-navy-100 text-navy-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+              <span><strong>Vitrine de Objetos:</strong> Visualização rápida com foto, título, categoria, local e data do registro.</span>
+            </li>
+            <li class="flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="w-5 h-5 rounded-full bg-navy-100 text-navy-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+              <span><strong>Busca e Filtros:</strong> Filtragem por nome do item, categoria e situação (<em>Encontrado</em> ou <em>Perdido</em>).</span>
+            </li>
+          </ul>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Imagem 1.1 -->
+            <figure class="screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600 truncate">Página Inicial • Vitrine</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">pagina-inicial.jpeg</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center bg-slate-100/60 min-h-[200px] cursor-zoom-in group"
+                   onclick="openLightbox('pagina-inicial.jpeg', 'Figura 1.1 — Página Inicial e vitrine pública de objetos')">
+                <img src="pagina-inicial.jpeg" data-filename="pagina-inicial.jpeg" alt="Página Inicial e vitrine de itens do IFound"
+                     onerror="handleImgError(this)" class="w-full h-auto object-contain" />
+                <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-navy-900/85 text-white text-[11px] font-medium backdrop-blur-xs">
+                  Ampliar tela
+                </span>
+              </div>
+              <figcaption class="px-3.5 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+                <strong>Figura 1.1:</strong> Tela principal do IFound exibindo os objetos registrados no campus.
+              </figcaption>
+            </figure>
+
+            <!-- Imagem 1.2 -->
+            <figure class="screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600 truncate">Busca e Filtros por Categoria/Status</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">pagina-inicial-busca.jpeg</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center bg-slate-100/60 min-h-[200px] cursor-zoom-in group"
+                   onclick="openLightbox('pagina-inicial-busca.jpeg', 'Figura 1.2 — Pesquisa e filtros por categoria e status na Página Inicial')">
+                <img src="pagina-inicial-busca.jpeg" data-filename="pagina-inicial-busca.jpeg" alt="Busca e filtros na Página Inicial"
+                     onerror="handleImgError(this)" class="w-full h-auto object-contain" />
+                <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-navy-900/85 text-white text-[11px] font-medium backdrop-blur-xs">
+                  Ampliar tela
+                </span>
+              </div>
+              <figcaption class="px-3.5 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+                <strong>Figura 1.2:</strong> Filtragem rápida por categoria e situação dos objetos na Página Inicial.
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- PASSO 2 -->
+        <article id="passo-2" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 2 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-ifrn-600">Autenticação Institucional</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            2. Login Exclusivo via SUAP e Logout
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Para cadastrar novos itens, reivindicar um objeto ou acompanhar solicitações, clique em <strong>Entrar</strong> no menu superior. O acesso é realizado <strong>exclusivamente por meio das credenciais do SUAP</strong> (matrícula e senha institucional), sem necessidade de cadastro prévio no sistema.
+          </p>
+
+          <div class="mt-4 p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80 flex items-start gap-3">
+            <svg class="w-5 h-5 text-navy-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p class="text-xs sm:text-sm text-navy-900 leading-relaxed">
+              <strong>Encerramento de Sessão (Logout):</strong> Ao utilizar computadores compartilhados nos laboratórios ou biblioteca do campus, clique na sua foto de perfil no canto superior direito e selecione <strong>Sair</strong>.
+            </p>
+          </div>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Tela de Autenticação Institucional SUAP</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">login-suap.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('login-suap.jpeg', 'Figura 2 — Tela de login exclusivo com credenciais do SUAP')">
+              <img src="login-suap.jpeg" data-filename="login-suap.jpeg" alt="Tela de login exclusivo via SUAP"
+                   onerror="handleImgError(this)" class="w-full max-h-[520px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 2:</strong> Acesso autenticado ao IFound utilizando matrícula e senha do SUAP.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- PASSO 3 -->
+        <article id="passo-3" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 3 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-slate-400">Dados Pessoais</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            3. Área do Perfil e Edição de Dados
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Após efetuar o login via SUAP, o usuário pode acessar sua página pessoal clicando no avatar no canto superior direito. Nessa área são exibidos os dados institucionais vinculados à matrícula (nome, foto e e-mail) e os campos para atualizar informações de contato.
+          </p>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Área do Perfil do Usuário</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">perfil-usuario.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('perfil-usuario.jpeg', 'Figura 3 — Área do Perfil e atualização de informações de contato')">
+              <img src="perfil-usuario.jpeg" data-filename="perfil-usuario.jpeg" alt="Tela de perfil do usuário no IFound"
+                   onerror="handleImgError(this)" class="w-full max-h-[520px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 3:</strong> Visualização dos dados institucionais e edição de contato na área de Perfil.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- PASSO 4 -->
+        <article id="passo-4" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 4 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-slate-400">Histórico de Registros</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            4. Painel "Meus Itens"
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            No menu superior, a opção <strong>Meus Itens</strong> reúne todos os objetos registrados pelo próprio usuário. O painel exibe indicadores resumidos por situação e permite filtrar rapidamente os itens cadastrados como <em>Encontrado</em> ou <em>Perdido</em>.
+          </p>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Painel Meus Itens</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">meus-itens.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('meus-itens.jpeg', 'Figura 4 — Painel Meus Itens com registros criados pelo usuário')">
+              <img src="meus-itens.jpeg" data-filename="meus-itens.jpeg" alt="Painel Meus Itens do usuário"
+                   onerror="handleImgError(this)" class="w-full max-h-[520px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 4:</strong> Acompanhamento dos objetos cadastrados pelo usuário em Meus Itens.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- PASSO 5 -->
+        <article id="passo-5" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 5 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-slate-400">Reivindicação</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            5. Detalhes do Objeto
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Ao localizar um objeto que lhe pertence na vitrine da Página Inicial, clique sobre o cartão para abrir sua ficha completa. A tela de detalhes apresenta a imagem ampliada, descrição, categoria, data e local onde o objeto foi encontrado ou perdido, além do botão para iniciar a solicitação de retirada.
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Imagem 5.1 -->
+            <figure class="screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600 truncate">Seleção do Item na Vitrine</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">detalhes-item-lista.jpeg</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center bg-slate-100/60 min-h-[200px] cursor-zoom-in group"
+                   onclick="openLightbox('detalhes-item-lista.jpeg', 'Figura 5.1 — Seleção do objeto na vitrine do sistema')">
+                <img src="detalhes-item-lista.jpeg" data-filename="detalhes-item-lista.jpeg" alt="Seleção do item na vitrine"
+                     onerror="handleImgError(this)" class="w-full h-auto object-contain" />
+                <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-navy-900/85 text-white text-[11px] font-medium backdrop-blur-xs">
+                  Ampliar tela
+                </span>
+              </div>
+              <figcaption class="px-3.5 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+                <strong>Figura 5.1:</strong> Escolha do cartão do objeto na listagem pública.
+              </figcaption>
+            </figure>
+
+            <!-- Imagem 5.2 -->
+            <figure class="screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600 truncate">Detalhes Completos e Reivindicação</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">detalhes-item.jpeg</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center bg-slate-100/60 min-h-[200px] cursor-zoom-in group"
+                   onclick="openLightbox('detalhes-item.jpeg', 'Figura 5.2 — Tela de detalhes completos do objeto e botão de reivindicação')">
+                <img src="detalhes-item.jpeg" data-filename="detalhes-item.jpeg" alt="Tela de detalhes completos do objeto"
+                     onerror="handleImgError(this)" class="w-full h-auto object-contain" />
+                <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-navy-900/85 text-white text-[11px] font-medium backdrop-blur-xs">
+                  Ampliar tela
+                </span>
+              </div>
+              <figcaption class="px-3.5 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+                <strong>Figura 5.2:</strong> Ficha detalhada do objeto com opção para solicitar devolução.
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- PASSO 6 -->
+        <article id="passo-6" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 6 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-ifrn-600">Segurança e Validação</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            6. Comprovação de Propriedade
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Para assegurar que o objeto seja entregue ao verdadeiro proprietário, o sistema abre o formulário de <strong>Comprovação de Propriedade</strong> ao solicitar o item. O usuário deve preencher uma descrição detalhada com características específicas (marcas de uso, conteúdo interno, adesivos) e anexar uma foto comprobatória.
+          </p>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Formulário de Comprovação de Propriedade</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">comprovacao-propriedade.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('comprovacao-propriedade.jpeg', 'Figura 6 — Formulário de comprovação de propriedade com foto e descrição')">
+              <img src="comprovacao-propriedade.jpeg" data-filename="comprovacao-propriedade.jpeg" alt="Formulário de comprovação de propriedade"
+                   onerror="handleImgError(this)" class="w-full max-h-[520px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 6:</strong> Envio de descrição complementar e anexo fotográfico para comprovar posse do item.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- PASSO 7 -->
+        <article id="passo-7" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 7 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-slate-400">Status em Tempo Real</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            7. Acompanhamento em "Minhas Solicitações"
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Após enviar a comprovação, o pedido fica disponível na aba <strong>Minhas Solicitações</strong>, permitindo ao solicitante acompanhar cada etapa da análise realizada pela administração do campus:
+          </p>
+
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80">
+              <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mb-1"></span>
+              <p class="text-xs font-bold text-amber-900">Em análise</p>
+              <p class="text-[11px] text-amber-800/80 mt-0.5">Aguardando conferência.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200/80">
+              <span class="inline-block w-2 h-2 rounded-full bg-navy-600 mb-1"></span>
+              <p class="text-xs font-bold text-navy-900">Aprovada</p>
+              <p class="text-[11px] text-navy-800/80 mt-0.5">Liberada para retirada.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200/80">
+              <span class="inline-block w-2 h-2 rounded-full bg-rose-500 mb-1"></span>
+              <p class="text-xs font-bold text-rose-900">Recusada</p>
+              <p class="text-[11px] text-rose-800/80 mt-0.5">Comprovação divergente.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-ifrn-50/90 border border-ifrn-200/80">
+              <span class="inline-block w-2 h-2 rounded-full bg-ifrn-500 mb-1"></span>
+              <p class="text-xs font-bold text-ifrn-700">Entregue</p>
+              <p class="text-[11px] text-ifrn-700/80 mt-0.5">Devolução concluída.</p>
+            </div>
+          </div>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Acompanhamento de Status em Minhas Solicitações</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">minhas-solicitacoes.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('minhas-solicitacoes.jpeg', 'Figura 7 — Acompanhamento de status em Minhas Solicitações')">
+              <img src="minhas-solicitacoes.jpeg" data-filename="minhas-solicitacoes.jpeg" alt="Tela de acompanhamento Minhas Solicitações"
+                   onerror="handleImgError(this)" class="w-full max-h-[520px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 7:</strong> Consulta da situação atual dos pedidos de retirada enviados pelo usuário.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- PASSO 8 -->
+        <article id="passo-8" data-role="usuario" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-navy-600 border border-blue-200/70">
+              Passo 8 de 8 • Perfil Usuário
+            </span>
+            <span class="text-xs font-medium text-ifrn-600">Publicação Automática</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            8. Cadastro de Novo Item
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Para registrar um objeto encontrado no campus ou divulgar um item perdido, acesse <strong>Cadastrar Item</strong> no menu superior. Preencha o nome do objeto, categoria, descrição, data, local, situação (<em>Achei</em> ou <em>Perdi</em>) e anexe uma foto nítida. Ao concluir, o item é publicado automaticamente na <strong>Página Inicial</strong> e em <strong>Meus Itens</strong>.
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Imagem 8.1 -->
+            <figure class="screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600 truncate">Formulário de Cadastro de Item</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">cadastrar-item.jpeg</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center bg-slate-100/60 min-h-[200px] cursor-zoom-in group"
+                   onclick="openLightbox('cadastrar-item.jpeg', 'Figura 8.1 — Formulário de cadastro de novo item achado ou perdido')">
+                <img src="cadastrar-item.jpeg" data-filename="cadastrar-item.jpeg" alt="Formulário de cadastro de novo item"
+                     onerror="handleImgError(this)" class="w-full h-auto object-contain" />
+                <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-navy-900/85 text-white text-[11px] font-medium backdrop-blur-xs">
+                  Ampliar tela
+                </span>
+              </div>
+              <figcaption class="px-3.5 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+                <strong>Figura 8.1:</strong> Preenchimento dos dados e fotografia do objeto em Cadastrar Item.
+              </figcaption>
+            </figure>
+
+            <!-- Imagem 8.2 -->
+            <figure class="screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600 truncate">Item Publicado na Vitrine</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">cadastrar-item-publicado.jpeg</span>
+              </div>
+              <div class="relative flex-1 flex items-center justify-center bg-slate-100/60 min-h-[200px] cursor-zoom-in group"
+                   onclick="openLightbox('cadastrar-item-publicado.jpeg', 'Figura 8.2 — Item publicado automaticamente na vitrine do IFound')">
+                <img src="cadastrar-item-publicado.jpeg" data-filename="cadastrar-item-publicado.jpeg" alt="Item publicado automaticamente na vitrine"
+                     onerror="handleImgError(this)" class="w-full h-auto object-contain" />
+                <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-navy-900/85 text-white text-[11px] font-medium backdrop-blur-xs">
+                  Ampliar tela
+                </span>
+              </div>
+              <figcaption class="px-3.5 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+                <strong>Figura 8.2:</strong> Exibição imediata do novo registro na Página Inicial após o envio.
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- ================================================================= -->
+        <!-- SEPARADOR DE BLOCO: PERFIL ADMINISTRADOR                          -->
+        <!-- ================================================================= -->
+        <div data-header-role="admin" class="section-divider pt-4">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-ifrn-600 text-white">
+              Guia do Administrador
+            </span>
+            <div class="h-px flex-1 bg-slate-200"></div>
+            <span class="text-xs font-medium text-slate-500">4 Módulos</span>
+          </div>
+        </div>
+
+        <!-- MÓDULO ADMIN 1 -->
+        <article id="admin-1" data-role="admin" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-ifrn-50 text-ifrn-700 border border-ifrn-200">
+              Módulo 1 de 4 • Painel Administrativo
+            </span>
+            <span class="text-xs font-medium text-slate-400">Dashboard Operacional</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            1. Visão Geral (Dashboard)
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Ao clicar em <strong>Painel Administrativo</strong> no menu superior, o gestor acessa a aba <strong>Visão Geral</strong>, que apresenta cinco cartões de resumo rápido para monitoramento imediato da operação do campus:
+          </p>
+
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-slate-700">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <strong class="text-navy-800 block">1. Total de itens cadastrados</strong>
+              <span class="text-slate-500">Volume geral de objetos registrados.</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <strong class="text-navy-800 block">2. Solicitações aguardando análise</strong>
+              <span class="text-slate-500">Pedidos pendentes de avaliação.</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <strong class="text-navy-800 block">3. Próximos do vencimento</strong>
+              <span class="text-slate-500">Prazo termina em até 3 dias.</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <strong class="text-navy-800 block">4. Itens com prazo vencido</strong>
+              <span class="text-slate-500">Prazo de retirada ultrapassado.</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 sm:col-span-2 lg:col-span-2">
+              <strong class="text-ifrn-700 block">5. Itens devolvidos</strong>
+              <span class="text-slate-500">Total de objetos restituídos aos seus respectivos donos no campus.</span>
+            </div>
+          </div>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Dashboard Visão Geral • Painel Administrativo</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">admin-visao-geral.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('admin-visao-geral.jpeg', 'Figura 9 — Dashboard Visão Geral com os 5 cards de resumo do Painel Administrativo')">
+              <img src="admin-visao-geral.jpeg" data-filename="admin-visao-geral.jpeg" alt="Dashboard Visão Geral do Painel Administrativo"
+                   onerror="handleImgError(this)" class="w-full max-h-[540px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 9:</strong> Tela inicial do Painel Administrativo com os cinco cartões de resumo operacional.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- MÓDULO ADMIN 2 -->
+        <article id="admin-2" data-role="admin" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-ifrn-50 text-ifrn-700 border border-ifrn-200">
+              Módulo 2 de 4 • Painel Administrativo
+            </span>
+            <span class="text-xs font-medium text-slate-400">Estatísticas e Gráficos</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            2. Indicadores e Gráficos
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            A seção <strong>Indicadores</strong> apresenta contadores atualizados por situação (itens encontrados e perdidos, solicitações em análise, itens vencidos e próximos do vencimento) acompanhados de dois gráficos analíticos:
+          </p>
+
+          <ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-600">
+            <li class="flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="w-5 h-5 rounded-full bg-ifrn-100 text-ifrn-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+              <span><strong>Itens cadastrados por mês:</strong> Gráfico de barras comparando os registros dos últimos seis meses, incluindo o mês atual.</span>
+            </li>
+            <li class="flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="w-5 h-5 rounded-full bg-ifrn-100 text-ifrn-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+              <span><strong>Solicitações por situação:</strong> Gráfico de rosca exibindo a distribuição entre <em>Em análise</em>, <em>Aprovada</em>, <em>Recusada</em> e <em>Entregue</em>.</span>
+            </li>
+          </ul>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Indicadores e Gráficos do Sistema</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">admin-indicadores.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('admin-indicadores.jpeg', 'Figura 10 — Indicadores do sistema, contadores e gráficos de barras e rosca')">
+              <img src="admin-indicadores.jpeg" data-filename="admin-indicadores.jpeg" alt="Indicadores e gráficos do sistema no painel administrativo"
+                   onerror="handleImgError(this)" class="w-full max-h-[540px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 10:</strong> Painel de Indicadores com resumo numérico e gráficos mensais e por situação.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- MÓDULO ADMIN 3 -->
+        <article id="admin-3" data-role="admin" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-ifrn-50 text-ifrn-700 border border-ifrn-200">
+              Módulo 3 de 4 • Painel Administrativo
+            </span>
+            <span class="text-xs font-medium text-slate-400">Controle Temporal</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            3. Prazos de Retirada
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            Na aba <strong>Prazos de retirada</strong>, o administrador acompanha todos os objetos encontrados que estão aguardando retirada no setor responsável. O sistema calcula automaticamente a <strong>Data limite</strong> a partir da <strong>Data do achado</strong> e sinaliza com selo visual os itens que atingiram o status <em>Vencido</em>.
+          </p>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Controle de Prazos de Retirada</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">admin-prazos-retirada.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('admin-prazos-retirada.jpeg', 'Figura 11 — Controle de prazos de retirada, datas limite e status vencido')">
+              <img src="admin-prazos-retirada.jpeg" data-filename="admin-prazos-retirada.jpeg" alt="Tabela de prazos de retirada no painel administrativo"
+                   onerror="handleImgError(this)" class="w-full max-h-[540px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 11:</strong> Tabela de monitoramento dos prazos de retirada e situação de vencimento dos itens.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- MÓDULO ADMIN 4 -->
+        <article id="admin-4" data-role="admin" class="doc-section scroll-mt-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-ifrn-50 text-ifrn-700 border border-ifrn-200">
+              Módulo 4 de 4 • Painel Administrativo
+            </span>
+            <span class="text-xs font-medium text-ifrn-600">Validação de Pedidos</span>
+          </div>
+
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-navy-800">
+            4. Gestão de Solicitações
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            O módulo <strong>Solicitações</strong> centraliza todas as reivindicações enviadas pelos usuários. A interface conta com filtros rápidos por status (<strong>Todas</strong>, <strong>Em análise</strong>, <strong>Aprovada</strong>, <strong>Recusada</strong> e <strong>Entregue</strong>) e exibe o nome e matrícula do solicitante, o item, a data do pedido, o link <strong>Visualizar comprovante</strong> e o botão <strong>Analisar</strong> para deferir, recusar ou registrar a entrega presencial.
+          </p>
+
+          <figure class="mt-6 screenshot-frame rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">Gestão e Análise de Solicitações Recebidas</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">admin-solicitacoes.jpeg</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-slate-100/60 min-h-[240px] cursor-zoom-in group"
+                 onclick="openLightbox('admin-solicitacoes.jpeg', 'Figura 12 — Tabela de solicitações recebidas, filtros por status e botão Analisar')">
+              <img src="admin-solicitacoes.jpeg" data-filename="admin-solicitacoes.jpeg" alt="Tabela de gestão de solicitações no painel administrativo"
+                   onerror="handleImgError(this)" class="w-full max-h-[540px] object-contain" />
+              <span class="zoom-pill opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-navy-900/85 text-white text-xs font-medium backdrop-blur-xs">
+                Clique para ampliar
+              </span>
+            </div>
+            <figcaption class="px-4 py-2.5 text-xs text-slate-500 bg-white border-t border-slate-100">
+              <strong>Figura 12:</strong> Listagem de solicitações de retirada com acesso ao comprovante e ação de análise.
+            </figcaption>
+          </figure>
+        </article>
+
+        <!-- Rodapé Institucional do Documento -->
+        <footer class="pt-4 pb-8 border-t border-slate-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-navy-800">IFound</span>
+            <span>•</span>
+            <span>Sistema Institucional de Achados e Perdidos — IFRN Campus São Paulo do Potengi (IFSPP)</span>
+          </div>
+          <a href="#visao-geral" class="inline-flex items-center gap-1.5 font-semibold text-navy-600 hover:text-navy-800 transition">
+            <span>Voltar ao topo</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
+            </svg>
+          </a>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LIGHTBOX MODAL INTERATIVO (AMPLIAÇÃO + NAVEGAÇÃO ANTERIOR/PRÓXIMO)    -->
+  <!-- ===================================================================== -->
+  <div id="imageLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption"
+       class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex flex-col justify-between p-4 sm:p-6">
+
+    <!-- Barra superior do Lightbox -->
+    <div class="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 text-white">
+      <div class="min-w-0">
+        <p id="lightboxCaption" class="text-sm sm:text-base font-semibold truncate"></p>
+        <p id="lightboxCounter" class="text-xs text-slate-300 mt-0.5"></p>
+      </div>
+      <button type="button" onclick="closeLightbox()" aria-label="Fechar visualização"
+        class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Área central da imagem com botões Anterior / Próximo -->
+    <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden" onclick="if(event.target === this) closeLightbox()">
+      <button type="button" onclick="stepLightbox(-1)" aria-label="Imagem anterior"
+        class="absolute left-1 sm:left-4 z-10 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white backdrop-blur-xs transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+
+      <img id="lightboxImg" src="" alt=""
+           class="lightbox-animate max-h-[78vh] max-w-[90vw] sm:max-w-[82vw] rounded-xl shadow-2xl border border-white/15 bg-white object-contain" />
+
+      <button type="button" onclick="stepLightbox(1)" aria-label="Próxima imagem"
+        class="absolute right-1 sm:right-4 z-10 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white backdrop-blur-xs transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Dica de atalhos no rodapé -->
+    <div class="text-center text-xs text-slate-400">
+      Use as setas <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">→</kbd> para navegar ou <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200">ESC</kbd> para fechar
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS INTERATIVOS: FALLBACK, LIGHTBOX, NAVEGAÇÃO SEQUENCIAL E BUSCA -->
+  <!-- ===================================================================== -->
+  <script>
+    // Lista ordenada das 15 capturas para navegação fluida no Lightbox
+    const GALLERY_ITEMS = [
+      { src: 'pagina-inicial.jpeg', caption: 'Figura 1.1 — Página Inicial e vitrine pública de objetos' },
+      { src: 'pagina-inicial-busca.jpeg', caption: 'Figura 1.2 — Pesquisa e filtros por categoria e status na Página Inicial' },
+      { src: 'login-suap.jpeg', caption: 'Figura 2 — Tela de login exclusivo com credenciais do SUAP' },
+      { src: 'perfil-usuario.jpeg', caption: 'Figura 3 — Área do Perfil e atualização de informações de contato' },
+      { src: 'meus-itens.jpeg', caption: 'Figura 4 — Painel Meus Itens com registros criados pelo usuário' },
+      { src: 'detalhes-item-lista.jpeg', caption: 'Figura 5.1 — Seleção do objeto na vitrine do sistema' },
+      { src: 'detalhes-item.jpeg', caption: 'Figura 5.2 — Tela de detalhes completos do objeto e botão de reivindicação' },
+      { src: 'comprovacao-propriedade.jpeg', caption: 'Figura 6 — Formulário de comprovação de propriedade com foto e descrição' },
+      { src: 'minhas-solicitacoes.jpeg', caption: 'Figura 7 — Acompanhamento de status em Minhas Solicitações' },
+      { src: 'cadastrar-item.jpeg', caption: 'Figura 8.1 — Formulário de cadastro de novo item achado ou perdido' },
+      { src: 'cadastrar-item-publicado.jpeg', caption: 'Figura 8.2 — Item publicado automaticamente na vitrine do IFound' },
+      { src: 'admin-visao-geral.jpeg', caption: 'Figura 9 — Dashboard Visão Geral com os 5 cards de resumo do Painel Administrativo' },
+      { src: 'admin-indicadores.jpeg', caption: 'Figura 10 — Indicadores do sistema, contadores e gráficos de barras e rosca' },
+      { src: 'admin-prazos-retirada.jpeg', caption: 'Figura 11 — Controle de prazos de retirada, datas limite e status vencido' },
+      { src: 'admin-solicitacoes.jpeg', caption: 'Figura 12 — Tabela de solicitações recebidas, filtros por status e botão Analisar' }
+    ];
+
+    let currentLightboxIndex = 0;
+
+    // Fallback elegante caso a imagem .jpeg ainda não esteja na mesma pasta do HTML
+    function handleImgError(img) {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = 'true';
+
+      const filename = img.dataset.filename || 'imagem.jpeg';
+      const wrapper = img.parentElement;
+      img.classList.add('hidden');
+
+      const pill = wrapper.querySelector('.zoom-pill');
+      if (pill) pill.classList.add('hidden');
+
+      const fallbackBox = document.createElement('div');
+      fallbackBox.className = 'p-6 text-center max-w-sm mx-auto';
+      fallbackBox.innerHTML = `
+        <div class="w-11 h-11 rounded-2xl bg-blue-50 text-navy-600 border border-blue-200/70 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </div>
+        <p class="text-xs font-bold text-slate-700">Captura original aguardando arquivo</p>
+        <p class="mt-1.5 inline-block font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-navy-700">
+          ${filename}
+        </p>
+        <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">
+          Salve o arquivo <strong class="text-slate-700">${filename}</strong> na mesma pasta do <code class="text-navy-700">index.html</code> para exibição automática.
+        </p>
+      `;
+      wrapper.appendChild(fallbackBox);
+    }
+
+    // Abre o Lightbox na captura selecionada
+    function openLightbox(src, caption) {
+      const foundIndex = GALLERY_ITEMS.findIndex(item => item.src === src);
+      currentLightboxIndex = foundIndex >= 0 ? foundIndex : 0;
+      renderLightboxSlide(caption);
+
+      const modal = document.getElementById('imageLightbox');
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function renderLightboxSlide(customCaption) {
+      const item = GALLERY_ITEMS[currentLightboxIndex];
+      const imgEl = document.getElementById('lightboxImg');
+      const capEl = document.getElementById('lightboxCaption');
+      const countEl = document.getElementById('lightboxCounter');
+
+      imgEl.classList.remove('lightbox-animate');
+      void imgEl.offsetWidth; // reinicia animação CSS
+      imgEl.classList.add('lightbox-animate');
+
+      imgEl.src = item.src;
+      imgEl.alt = customCaption || item.caption;
+      capEl.textContent = customCaption || item.caption;
+      countEl.textContent = `Captura ${currentLightboxIndex + 1} de ${GALLERY_ITEMS.length} • Arquivo: ${item.src}`;
+    }
+
+    function stepLightbox(direction) {
+      currentLightboxIndex = (currentLightboxIndex + direction + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      renderLightboxSlide();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('imageLightbox');
+      if (!modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
+    // Atalhos de teclado no Lightbox (ESC, Setas)
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('imageLightbox');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Injeta automaticamente botões de navegação "Anterior" e "Próximo" ao final de cada seção
+      const orderedSections = [
+        { id: 'visao-geral', title: 'Visão Geral & Acesso SUAP' },
+        { id: 'passo-1', title: '1. Consulta Pública' },
+        { id: 'passo-2', title: '2. Login via SUAP' },
+        { id: 'passo-3', title: '3. Área do Perfil' },
+        { id: 'passo-4', title: '4. Painel Meus Itens' },
+        { id: 'passo-5', title: '5. Detalhes do Objeto' },
+        { id: 'passo-6', title: '6. Comprovação de Propriedade' },
+        { id: 'passo-7', title: '7. Minhas Solicitações' },
+        { id: 'passo-8', title: '8. Cadastrar Novo Item' },
+        { id: 'admin-1', title: 'Admin: Visão Geral' },
+        { id: 'admin-2', title: 'Admin: Indicadores' },
+        { id: 'admin-3', title: 'Admin: Prazos de Retirada' },
+        { id: 'admin-4', title: 'Admin: Solicitações' }
+      ];
+
+      orderedSections.forEach((sec, index) => {
+        const el = document.getElementById(sec.id);
+        if (!el) return;
+
+        const prev = index > 0 ? orderedSections[index - 1] : null;
+        const next = index < orderedSections.length - 1 ? orderedSections[index + 1] : null;
+
+        const navFooter = document.createElement('div');
+        navFooter.className = 'step-pager mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3';
+
+        const prevHtml = prev
+          ? `<a href="#${prev.id}" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-navy-300 text-xs font-semibold text-slate-600 hover:text-navy-800 transition">
+               <svg class="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+               <span class="truncate max-w-[140px] sm:max-w-[220px]">Anterior: ${prev.title}</span>
+             </a>`
+          : `<span></span>`;
+
+        const nextHtml = next
+          ? `<a href="#${next.id}" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-blue-200/80 bg-blue-50/60 hover:bg-navy-800 hover:border-navy-800 text-xs font-semibold text-navy-700 hover:text-white transition ml-auto">
+               <span class="truncate max-w-[140px] sm:max-w-[220px]">Próximo: ${next.title}</span>
+               <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+             </a>`
+          : `<span></span>`;
+
+        navFooter.innerHTML = prevHtml + nextHtml;
+
+        if (sec.id === 'visao-geral') {
+          const innerCard = el.querySelector('.bg-white');
+          if (innerCard) innerCard.appendChild(navFooter);
+        } else {
+          el.appendChild(navFooter);
+        }
+      });
+
+      // 2. Controle do Menu Gaveta Mobile
+      const sidebar = document.getElementById('docSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const openBtn = document.getElementById('openMobileMenuBtn');
+      const closeBtn = document.getElementById('closeMobileMenuBtn');
+
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth < 1024) closeSidebar();
+        });
+      });
+
+      // 3. Filtro por Perfil (Todos / Usuário / Admin) e Busca Rápida em Tempo Real
+      let activeProfile = 'all';
+      let searchQuery = '';
+
+      const profileBtns = document.querySelectorAll('.profile-tab-btn');
+      const searchInput = document.getElementById('sidebarSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const resetSearchBtn = document.getElementById('resetSearchBtn');
+      const noResultsBox = document.getElementById('noResultsBox');
+      const navGroups = document.querySelectorAll('.nav-group');
+      const docSections = document.querySelectorAll('.doc-section');
+      const sectionDividers = document.querySelectorAll('.section-divider');
+      const navLinks = document.querySelectorAll('.nav-link');
+
+      function updateDocumentationView() {
+        const term = searchQuery.trim().toLowerCase();
+        let visibleSectionsCount = 0;
+
+        clearSearchBtn.classList.toggle('hidden', term.length === 0);
+
+        // Atualiza grupos na sidebar
+        navGroups.forEach(group => {
+          const groupRole = group.dataset.groupRole;
+          const roleAllowed = activeProfile === 'all' || groupRole === 'shared' || groupRole === activeProfile;
+          group.classList.toggle('hidden', !roleAllowed);
+        });
+
+        // Filtra links individuais da sidebar conforme busca
+        navLinks.forEach(link => {
+          const targetId = link.getAttribute('href').replace('#', '');
+          const targetSection = document.getElementById(targetId);
+          if (!targetSection) return;
+          const matchesTerm = term === '' || targetSection.textContent.toLowerCase().includes(term);
+          link.parentElement.classList.toggle('hidden', !matchesTerm);
+        });
+
+        // Atualiza divisores de bloco
+        sectionDividers.forEach(div => {
+          const role = div.dataset.headerRole;
+          const visible = (activeProfile === 'all' || role === activeProfile) && term === '';
+          div.classList.toggle('hidden', !visible);
+        });
+
+        // Atualiza seções principais
+        docSections.forEach(sec => {
+          const role = sec.dataset.role;
+          const matchesRole = activeProfile === 'all' || role === 'shared' || role === activeProfile;
+          const matchesTerm = term === '' || sec.textContent.toLowerCase().includes(term);
+          const show = matchesRole && matchesTerm;
+
+          sec.classList.toggle('hidden', !show);
+          if (show) visibleSectionsCount++;
+        });
+
+        noResultsBox.classList.toggle('hidden', visibleSectionsCount > 0);
+      }
+
+      profileBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeProfile = btn.dataset.profileFilter;
+          profileBtns.forEach(b => {
+            const selected = b.dataset.profileFilter === activeProfile;
+            b.classList.toggle('bg-white', selected);
+            b.classList.toggle('text-navy-800', selected);
+            b.classList.toggle('shadow-xs', selected);
+            b.classList.toggle('text-slate-600', !selected);
+          });
+          updateDocumentationView();
+        });
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        updateDocumentationView();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        updateDocumentationView();
+      });
+
+      resetSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        activeProfile = 'all';
+        searchInput.value = '';
+        profileBtns.forEach(b => {
+          const selected = b.dataset.profileFilter === 'all';
+          b.classList.toggle('bg-white', selected);
+          b.classList.toggle('text-navy-800', selected);
+          b.classList.toggle('shadow-xs', selected);
+          b.classList.toggle('text-slate-600', !selected);
+        });
+        updateDocumentationView();
+      });
+
+      // 4. ScrollSpy: Destaca automaticamente a seção ativa no menu lateral
+      const spyObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const currentId = entry.target.getAttribute('id');
+            navLinks.forEach(link => {
+              const isMatch = link.getAttribute('href') === `#${currentId}`;
+              link.classList.toggle('bg-blue-50', isMatch);
+              link.classList.toggle('text-navy-800', isMatch);
+              link.classList.toggle('font-semibold', isMatch);
+
+              const badge = link.querySelector('.nav-badge');
+              if (badge) {
+                badge.classList.toggle('bg-navy-800', isMatch);
+                badge.classList.toggle('text-white', isMatch);
+              }
+              const dot = link.querySelector('.nav-dot');
+              if (dot) {
+                dot.classList.toggle('bg-navy-600', isMatch);
+                dot.classList.toggle('bg-slate-300', !isMatch);
+              }
+            });
+          }
+        });
+      }, { rootMargin: '-18% 0px -68% 0px' });
+
+      docSections.forEach(sec => spyObserver.observe(sec));
+
+      // 5. Barra de progresso de leitura no topo
+      const progressBar = document.getElementById('readingProgressBar');
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressBar.style.width = `${progress}%`;
+      }, { passive: true });
+    });
+  </script>
+</body>
+</html>
